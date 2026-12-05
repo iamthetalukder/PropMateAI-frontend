@@ -1,5 +1,7 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+Before enabling paid plans: create Solo $9, Pro $29 and Agency $79 monthly prices in the payment provider, set the three price ID variables in Railway (backend), re-enable checkout buttons, and test one real purchase end to end.
+
 ## Getting Started
 
 First, run the development server:

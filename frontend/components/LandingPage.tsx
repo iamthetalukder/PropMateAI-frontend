@@ -7,9 +7,9 @@
 import { useState } from "react";
 import Link from "next/link";
 
-// The four interactive modals are driven by a single piece of state.
+// The three interactive modals are driven by a single piece of state.
 // "null" means no modal is open.
-type ModalType = "privacy" | "terms" | "blog" | "support" | null;
+type ModalType = "privacy" | "terms" | "support" | null;
 
 // All landing-page CSS lives in one string that we inject via a <style> tag.
 // React 19 (Next.js 16 App Router) hoists this into the document head for us.
@@ -146,20 +146,6 @@ const landingStyles = `
     padding: 120px 56px 100px;
     text-align: center;
   }
-  .lp-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(74,158,255,0.10);
-    border: 1px solid rgba(74,158,255,0.25);
-    color: #7FB6FF;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 7px 16px;
-    border-radius: 999px;
-    margin-bottom: 30px;
-  }
-  .lp-pill-dot { width: 7px; height: 7px; border-radius: 50%; background: #4A9EFF; }
   .lp-h1 {
     font-size: 64px;
     font-weight: 900;
@@ -186,7 +172,7 @@ const landingStyles = `
   }
   .lp-stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 1px;
     border: 1px solid #0F1E35;
     border-radius: 16px;
@@ -204,12 +190,16 @@ const landingStyles = `
 
   /* ---------- Features ---------- */
   .lp-features { background: #060B15; }
+  /* Three cards per row; flex + centring keeps a short last row (e.g. 5 cards = 3 + 2) centred */
   .lp-grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 22px;
     margin-top: 54px;
   }
+  /* 15px (not the exact 14.67px) leaves ~1px of slack so rounding never pushes a card onto the next row */
+  .lp-grid-3 > * { flex: 0 1 calc(33.333% - 15px); }
   .lp-card {
     background: #080E1C;
     border: 1px solid #0F1E35;
@@ -233,21 +223,9 @@ const landingStyles = `
 
   /* ---------- Comparison ---------- */
   .lp-compare { background: #070D1A; }
-  .lp-badge-center { text-align: center; margin: 40px 0 20px; }
-  .lp-badge {
-    display: inline-block;
-    background: rgba(74,158,255,0.10);
-    border: 1px solid rgba(74,158,255,0.25);
-    color: #7FB6FF;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 8px 16px;
-    border-radius: 999px;
-  }
   .lp-table {
     max-width: 860px;
-    margin: 0 auto;
+    margin: 48px auto 0;
     background: #080E1C;
     border: 1px solid #0F1E35;
     border-radius: 20px;
@@ -269,31 +247,6 @@ const landingStyles = `
   .lp-td-feature { color: #B4C6DC; font-weight: 500; }
   .lp-td-comp { color: #2A4060; }
   .lp-td-prop { color: #4A9EFF; font-weight: 700; }
-  .lp-td-prop-gold { color: #F5C842; font-weight: 700; }
-
-  /* ---------- Testimonials ---------- */
-  .lp-testimonials { background: #060B15; }
-  .lp-tcard {
-    background: #080E1C;
-    border: 1px solid #0F1E35;
-    border-radius: 20px;
-    padding: 28px;
-  }
-  .lp-stars { color: #F5C842; font-size: 16px; letter-spacing: 2px; margin-bottom: 14px; }
-  .lp-quote { font-size: 15px; color: #C4D4E8; line-height: 1.7; margin: 0 0 22px; }
-  .lp-person { display: flex; align-items: center; gap: 12px; }
-  .lp-avatar {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 15px;
-  }
-  .lp-person-name { font-size: 15px; font-weight: 700; color: #FFFFFF; }
-  .lp-person-role { font-size: 13px; color: #4A6A8A; }
 
   /* ---------- Final CTA ---------- */
   .lp-finalcta {
@@ -381,17 +334,6 @@ const landingStyles = `
   .lp-modal-h3 { font-size: 17px; font-weight: 700; color: #4A9EFF; margin: 24px 0 8px; }
   .lp-modal-p { font-size: 14px; color: #8AA6C4; line-height: 1.7; margin: 0; }
 
-  .lp-modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-  .lp-blog-card {
-    background: #060B15;
-    border: 1px solid #0F1E35;
-    border-radius: 12px;
-    padding: 20px;
-  }
-  .lp-blog-tag { color: #4A9EFF; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-  .lp-blog-title { font-size: 15px; font-weight: 700; color: #E6EEF8; margin: 8px 0; line-height: 1.4; }
-  .lp-blog-date { font-size: 11px; color: #2A4060; }
-
   .lp-faq {
     background: #060B15;
     border: 1px solid #0F1E35;
@@ -412,19 +354,18 @@ const landingStyles = `
     .lp-hero-sub { font-size: 16px; }
     .lp-title { font-size: 30px; }
     .lp-subtitle { font-size: 16px; }
-    .lp-grid-3 { grid-template-columns: 1fr; }
-    .lp-stats { grid-template-columns: repeat(2, 1fr); }
+    .lp-grid-3 > * { flex-basis: 100%; }
+    .lp-stats { grid-template-columns: 1fr; }
     .lp-finalcta { padding: 64px 20px; }
     .lp-finalcta h2 { font-size: 32px; }
     .lp-modal { margin: 20px; padding: 28px; }
-    .lp-modal-grid { grid-template-columns: 1fr; }
     .lp-trow { grid-template-columns: 1fr 80px 80px 80px; }
     .lp-tcell { padding: 12px 8px; font-size: 12px; }
     .lp-footer { flex-direction: column; text-align: center; }
   }
 `;
 
-// ---------- Data used by the Features / Comparison / Testimonials / Blog / FAQ ----------
+// ---------- Data used by the Features / Comparison / FAQ ----------
 
 type Feature = {
   icon: string;
@@ -464,13 +405,6 @@ const FEATURES: Feature[] = [
     desc: "Send rent reminders, maintenance updates, and lease expiry notices directly to tenants via SMS.",
   },
   {
-    icon: "ti-calendar",
-    iconColor: "#4A9EFF",
-    iconBg: "rgba(74,158,255,0.08)",
-    title: "Google Calendar sync",
-    desc: "Lease dates, rent due dates, and maintenance schedules sync automatically to your Google Calendar.",
-  },
-  {
     icon: "ti-world",
     iconColor: "#F5C842",
     iconBg: "rgba(245,200,66,0.08)",
@@ -484,67 +418,17 @@ type CompareRow = {
   buildium: string;
   showdigs: string;
   propmate: string;
-  gold?: boolean;
 };
 
+// Competitor price figures are deliberately left out: none of them had a source link.
 const COMPARE_ROWS: CompareRow[] = [
-  { feature: "Starting price", buildium: "$62/mo", showdigs: "$150/mo", propmate: "$0/mo", gold: true },
-  { feature: "Per-unit fees", buildium: "Yes", showdigs: "$40-45/showing", propmate: "Never" },
+  { feature: "Per-unit fees", buildium: "Yes", showdigs: "Per showing", propmate: "Never" },
   { feature: "AI-powered features", buildium: "Limited", showdigs: "Leasing only", propmate: "Full Claude AI" },
   { feature: "Google Maps on properties", buildium: "No", showdigs: "No", propmate: "Yes" },
   { feature: "SMS tenant notifications", buildium: "Paid add-on", showdigs: "No", propmate: "Built-in" },
   { feature: "Multi-currency support", buildium: "No", showdigs: "USD only", propmate: "16 currencies" },
-  { feature: "Google Calendar sync", buildium: "No", showdigs: "Limited", propmate: "Yes" },
   { feature: "PDF lease export", buildium: "Basic", showdigs: "No", propmate: "Yes" },
   { feature: "Minimum portfolio size", buildium: "Any", showdigs: "200+ doors", propmate: "Any size" },
-  { feature: "Global availability", buildium: "US only", showdigs: "US only", propmate: "40+ countries", gold: true },
-];
-
-type Testimonial = {
-  quote: string;
-  initials: string;
-  avatarBg: string;
-  avatarColor: string;
-  name: string;
-  role: string;
-};
-
-const TESTIMONIALS: Testimonial[] = [
-  {
-    quote: "Switched from Buildium and saving $45/mo. The AI rent suggestions alone paid for the subscription in the first month.",
-    initials: "JM",
-    avatarBg: "rgba(74,158,255,0.12)",
-    avatarColor: "#4A9EFF",
-    name: "James Mitchell",
-    role: "12 properties · New York",
-  },
-  {
-    quote: "The Google Maps + weather widget is incredible. My tenants love it. And the AED currency support is perfect for my Dubai portfolio.",
-    initials: "SA",
-    avatarBg: "rgba(245,200,66,0.12)",
-    avatarColor: "#F5C842",
-    name: "Sarah Al-Rashidi",
-    role: "Agency owner · Dubai, UAE",
-  },
-  {
-    quote: "I was using Showdigs but the $45 per showing was killing my margins. PropMate AI is flat rate and does more. Easy switch.",
-    initials: "RK",
-    avatarBg: "rgba(74,232,138,0.12)",
-    avatarColor: "#4AE88A",
-    name: "Rahul Kumar",
-    role: "28 properties · Singapore",
-  },
-];
-
-type BlogPost = { tag: string; title: string; date: string };
-
-const BLOG_POSTS: BlogPost[] = [
-  { tag: "AI & Automation", title: "How AI is changing rent price optimization in 2026", date: "June 10, 2026" },
-  { tag: "Pricing", title: "Buildium vs PropMate AI: A full cost breakdown", date: "June 5, 2026" },
-  { tag: "Growth", title: "How to scale from 1 to 15 properties without hiring staff", date: "May 28, 2026" },
-  { tag: "International", title: "Managing properties across multiple currencies: A guide", date: "May 20, 2026" },
-  { tag: "Features", title: "Why every landlord needs Google Calendar sync in 2026", date: "May 14, 2026" },
-  { tag: "Tenant Management", title: "SMS vs email: Which works better for rent reminders?", date: "May 8, 2026" },
 ];
 
 type Faq = { q: string; a: string };
@@ -559,8 +443,8 @@ const FAQS: Faq[] = [
     a: "Check your spam folder. Wait 2 minutes and try registering again. Contact support if the issue persists.",
   },
   {
-    q: "How do I upgrade from Free to Pro?",
-    a: 'Go to /pricing, click "Start Pro — 14 days free", and complete the Stripe checkout. Your plan upgrades instantly.',
+    q: "How do I upgrade to a paid plan?",
+    a: "Paid plans (Solo $9/mo, Pro $29/mo, Agency $79/mo) open soon. Start on Free and we'll let you know when they're available.",
   },
   {
     q: "Can I manage properties in multiple currencies?",
@@ -568,7 +452,7 @@ const FAQS: Faq[] = [
   },
   {
     q: "How do I cancel my subscription?",
-    a: "Go to Settings → Billing → Manage Subscription to open the Stripe billing portal and cancel.",
+    a: "Paid plans aren't available yet. When they open, you'll be able to cancel anytime from your account.",
   },
   {
     q: "Is my data secure?",
@@ -629,9 +513,6 @@ export default function LandingPage() {
           <button className="lp-nav-link" onClick={() => scrollToSection("compare")}>
             Compare
           </button>
-          <button className="lp-nav-link" onClick={() => setActiveModal("blog")}>
-            Blog
-          </button>
           <button className="lp-nav-link" onClick={() => setActiveModal("support")}>
             Support
           </button>
@@ -649,11 +530,6 @@ export default function LandingPage() {
 
       {/* ---------- SECTION 2 — Hero ---------- */}
       <header className="lp-hero">
-        <div className="lp-pill">
-          <span className="lp-pill-dot" />
-          Trusted by landlords in 40+ countries
-        </div>
-
         <h1 className="lp-h1">
           Property management
           <br />
@@ -664,8 +540,8 @@ export default function LandingPage() {
 
         <p className="lp-hero-sub">
           The only property management platform that combines Claude AI, Google
-          Maps, SMS notifications, and 16-currency support — at a flat rate that
-          never grows with your portfolio.
+          Maps, SMS notifications, and 16-currency support. Simple monthly plans
+          with no per-unit fees.
         </p>
 
         <div className="lp-cta-row">
@@ -683,12 +559,6 @@ export default function LandingPage() {
               $0
             </div>
             <div className="lp-stat-label">To get started</div>
-          </div>
-          <div className="lp-stat">
-            <div className="lp-stat-num" style={{ color: "#F5C842" }}>
-              62%
-            </div>
-            <div className="lp-stat-label">Less than Buildium</div>
           </div>
           <div className="lp-stat">
             <div className="lp-stat-num" style={{ color: "#4AE88A" }}>
@@ -735,17 +605,10 @@ export default function LandingPage() {
       {/* ---------- SECTION 4 — Competitor Comparison ---------- */}
       <section id="compare" className="lp-section lp-compare">
         <div className="lp-section-inner">
-          <div className="lp-eyebrow">HONEST COMPARISON</div>
-          <h2 className="lp-title">
-            Why landlords choose PropMate AI over the rest
-          </h2>
+          <h2 className="lp-title">How PropMate AI compares</h2>
           <p className="lp-subtitle">
             We did the research so you don&apos;t have to. No spin — just facts.
           </p>
-
-          <div className="lp-badge-center">
-            <span className="lp-badge">PROPMATE AI WINS ON EVERY ROW</span>
-          </div>
 
           <div className="lp-table">
             <div className="lp-trow lp-thead">
@@ -764,12 +627,7 @@ export default function LandingPage() {
                 <div className="lp-tcell lp-tcell-center lp-td-comp">
                   {row.showdigs}
                 </div>
-                <div
-                  className={
-                    "lp-tcell lp-tcell-center " +
-                    (row.gold ? "lp-td-prop-gold" : "lp-td-prop")
-                  }
-                >
+                <div className="lp-tcell lp-tcell-center lp-td-prop">
                   {row.propmate}
                 </div>
               </div>
@@ -778,54 +636,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- SECTION 5 — Testimonials ---------- */}
-      <section className="lp-section lp-testimonials">
-        <div className="lp-section-inner">
-          <div className="lp-eyebrow">REAL LANDLORDS</div>
-          <h2 className="lp-title">
-            Loved by property managers across the world
-          </h2>
-          <p className="lp-subtitle">
-            From independent landlords to full agencies managing hundreds of
-            doors.
-          </p>
-
-          <div className="lp-grid-3">
-            {TESTIMONIALS.map((testimonial) => (
-              <div key={testimonial.name} className="lp-tcard">
-                <div className="lp-stars">★★★★★</div>
-                <p className="lp-quote">{testimonial.quote}</p>
-                <div className="lp-person">
-                  <div
-                    className="lp-avatar"
-                    style={{
-                      background: testimonial.avatarBg,
-                      color: testimonial.avatarColor,
-                    }}
-                  >
-                    {testimonial.initials}
-                  </div>
-                  <div>
-                    <div className="lp-person-name">{testimonial.name}</div>
-                    <div className="lp-person-role">{testimonial.role}</div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- SECTION 6 — Final CTA ---------- */}
+      {/* ---------- SECTION 5 — Final CTA ---------- */}
       <section className="lp-finalcta">
         <h2>
           Ready to manage smarter, not{" "}
           <span className="lp-finalcta-blue">harder?</span>
         </h2>
-        <p>
-          Join landlords across 40+ countries. Start free — upgrade when
-          you&apos;re ready.
-        </p>
+        <p>Start free — upgrade when you&apos;re ready.</p>
         <div className="lp-cta-row" style={{ marginBottom: 0 }}>
           <Link href="/register" className="lp-btn-gold">
             Start free today
@@ -836,7 +653,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- SECTION 7 — Footer ---------- */}
+      {/* ---------- SECTION 6 — Footer ---------- */}
       <footer className="lp-footer">
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           <div className="lp-logo">
@@ -869,9 +686,6 @@ export default function LandingPage() {
           </button>
           <button className="lp-footer-link" onClick={() => setActiveModal("terms")}>
             Terms of Service
-          </button>
-          <button className="lp-footer-link" onClick={() => setActiveModal("blog")}>
-            Blog
           </button>
           <button className="lp-footer-link" onClick={() => setActiveModal("support")}>
             Support
@@ -973,7 +787,7 @@ export default function LandingPage() {
 
                 <h3 className="lp-modal-h3">Subscription and billing</h3>
                 <p className="lp-modal-p">
-                  Plans are billed monthly or annually via Stripe. You may cancel
+                  Paid plans are billed monthly via Stripe. You may cancel
                   anytime. We do not offer partial refunds.
                 </p>
 
@@ -991,27 +805,6 @@ export default function LandingPage() {
 
                 <h3 className="lp-modal-h3">Contact</h3>
                 <p className="lp-modal-p">legal@propmateai.com</p>
-              </>
-            )}
-
-            {/* Blog */}
-            {activeModal === "blog" && (
-              <>
-                <h2 className="lp-modal-title">PropMate AI Blog</h2>
-                <p className="lp-modal-sub">
-                  Insights on property management, AI, and growing your
-                  portfolio.
-                </p>
-
-                <div className="lp-modal-grid">
-                  {BLOG_POSTS.map((post) => (
-                    <div key={post.title} className="lp-blog-card">
-                      <div className="lp-blog-tag">{post.tag}</div>
-                      <div className="lp-blog-title">{post.title}</div>
-                      <div className="lp-blog-date">{post.date}</div>
-                    </div>
-                  ))}
-                </div>
               </>
             )}
 

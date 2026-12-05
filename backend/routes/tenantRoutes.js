@@ -2,11 +2,12 @@ const express = require("express");
 const Tenant = require("../models/Tenant");
 const Property = require("../models/Property");
 const authMiddleware = require("../middleware/authMiddleware");
+const enforcePlanLimit = require("../middleware/planLimitMiddleware");
 
 const router = express.Router();
 
-// POST - Create a new tenant (linked to the logged-in user)
-router.post("/", authMiddleware, async (req, res) => {
+// POST - Create a new tenant (linked to the logged-in user); refused once the plan's tenant limit is reached
+router.post("/", authMiddleware, enforcePlanLimit("tenants"), async (req, res) => {
   try {
     const { name, email, phone, rentAmount, leaseStart, leaseEnd, propertyId } =
       req.body;

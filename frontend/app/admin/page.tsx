@@ -449,6 +449,7 @@ export default function AdminPage() {
             >
               <option value="all">All Users</option>
               <option value="free">Free Plan</option>
+              <option value="solo">Solo Plan</option>
               <option value="pro">Pro Plan</option>
               <option value="agency">Agency Plan</option>
             </select>

@@ -8,10 +8,10 @@ import LandingPage from "@/components/LandingPage";
 
 export const metadata: Metadata = {
   title: "PropMate AI — AI-Powered Property Management",
-  description: "Manage properties like a pro. Flat-rate pricing, Claude AI insights, Google Maps, SMS, 16 currencies. No per-unit fees.",
+  description: "Manage properties like a pro. Claude AI insights, Google Maps, SMS, 16 currencies. Simple monthly plans with no per-unit fees.",
   openGraph: {
     title: "PropMate AI — AI-Powered Property Management",
-    description: "The only property management platform that combines Claude AI, Google Maps, SMS notifications, and 16-currency support — at a flat rate.",
+    description: "The only property management platform that combines Claude AI, Google Maps, SMS notifications, and 16-currency support. Simple monthly plans with no per-unit fees.",
     url: "https://prop-mate-ai-frontend.vercel.app",
     siteName: "PropMate AI",
     images: [
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "PropMate AI — AI-Powered Property Management",
-    description: "Manage properties with Claude AI, Google Maps, SMS, and 16 currencies. Flat rate, never growing.",
+    description: "Manage properties with Claude AI, Google Maps, SMS, and 16 currencies. Simple monthly plans with no per-unit fees.",
   },
 };
 

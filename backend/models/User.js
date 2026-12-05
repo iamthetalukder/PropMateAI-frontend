@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { PLAN_NAMES } = require("../config/planLimits");
 
 const userSchema = new mongoose.Schema(
   {
@@ -36,9 +37,10 @@ const userSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Billing plan: free, solo, pro or agency (limits live in config/planLimits.js)
     plan: {
       type: String,
-      enum: ["free", "pro", "agency"],
+      enum: PLAN_NAMES,
       default: "free",
     },
     stripeCustomerId: {

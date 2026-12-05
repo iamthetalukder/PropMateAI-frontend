@@ -82,7 +82,7 @@ export default function PropertyDetailPage() {
     }
     if (property.images && property.images.length >= 5) {
       insights.push(
-        "Great photo coverage! Properties with 5+ images receive significantly more inquiries.",
+        "Great photo coverage! Adding several clear photos helps renters understand the property.",
       );
     }
     if (!property.latitude || !property.longitude) {

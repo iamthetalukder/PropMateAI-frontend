@@ -6,7 +6,10 @@ const authMiddleware = require("../middleware/authMiddleware");
 const router = express.Router();
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
+// One monthly Stripe price per paid plan: Solo $9, Pro $29, Agency $79.
+// Free has no price. A missing variable makes checkout reject that plan.
 const PRICE_IDS = {
+  solo: process.env.STRIPE_SOLO_PRICE_ID,
   pro: process.env.STRIPE_PRO_PRICE_ID,
   agency: process.env.STRIPE_AGENCY_PRICE_ID,
 };
@@ -48,8 +51,9 @@ router.post("/create-checkout-session", authMiddleware, async (req, res) => {
           quantity: 1,
         },
       ],
-      success_url: `${process.env.FRONTEND_URL}/billing?success=true`,
-      cancel_url: `${process.env.FRONTEND_URL}/billing?canceled=true`,
+      // There is no /billing page, so both outcomes return to the dashboard
+      success_url: `${process.env.FRONTEND_URL}/dashboard?success=true`,
+      cancel_url: `${process.env.FRONTEND_URL}/dashboard?canceled=true`,
       metadata: { userId: user._id.toString(), plan },
     });
 
@@ -73,7 +77,7 @@ router.post("/create-portal-session", authMiddleware, async (req, res) => {
 
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: user.stripeCustomerId,
-      return_url: `${process.env.FRONTEND_URL}/billing`,
+      return_url: `${process.env.FRONTEND_URL}/dashboard`,
     });
 
     res.status(200).json({ url: portalSession.url });

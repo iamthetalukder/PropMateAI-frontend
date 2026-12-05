@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const Property = require("../models/Property");
 const authMiddleware = require("../middleware/authMiddleware");
+const enforcePlanLimit = require("../middleware/planLimitMiddleware");
 const diskUpload = require("../middleware/uploadMiddleware");
 const {
   upload: cloudUpload,
@@ -72,7 +73,8 @@ const processUploads = async (req) => {
 // ── Routes ───────────────────────────────────────────────────────────────────
 
 // POST - Create property
-router.post("/", authMiddleware, uploadMiddleware, async (req, res) => {
+// The plan limit is checked BEFORE uploadMiddleware so a refused request never uploads images.
+router.post("/", authMiddleware, enforcePlanLimit("properties"), uploadMiddleware, async (req, res) => {
   try {
     const {
       title,
