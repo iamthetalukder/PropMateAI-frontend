@@ -221,33 +221,6 @@ const landingStyles = `
   .lp-card-title { font-size: 19px; font-weight: 700; color: #FFFFFF; margin: 0 0 10px; }
   .lp-card-desc { font-size: 15px; color: #4A6A8A; line-height: 1.65; margin: 0; }
 
-  /* ---------- Comparison ---------- */
-  .lp-compare { background: #070D1A; }
-  .lp-table {
-    max-width: 860px;
-    margin: 48px auto 0;
-    background: #080E1C;
-    border: 1px solid #0F1E35;
-    border-radius: 20px;
-    overflow: hidden;
-  }
-  .lp-trow {
-    display: grid;
-    grid-template-columns: 1fr 140px 140px 140px;
-    align-items: center;
-    border-bottom: 1px solid #0F1E35;
-  }
-  .lp-trow:last-child { border-bottom: none; }
-  .lp-thead { background: #0A1220; }
-  .lp-tcell { padding: 16px 18px; font-size: 14px; }
-  .lp-tcell-center { text-align: center; }
-  .lp-th-feature { color: #3A5A7A; font-weight: 700; font-size: 12px; letter-spacing: 0.06em; }
-  .lp-th-comp { color: #3A5A7A; font-weight: 600; }
-  .lp-th-prop { color: #4A9EFF; font-weight: 800; }
-  .lp-td-feature { color: #B4C6DC; font-weight: 500; }
-  .lp-td-comp { color: #2A4060; }
-  .lp-td-prop { color: #4A9EFF; font-weight: 700; }
-
   /* ---------- Final CTA ---------- */
   .lp-finalcta {
     background: #080E1C;
@@ -359,13 +332,11 @@ const landingStyles = `
     .lp-finalcta { padding: 64px 20px; }
     .lp-finalcta h2 { font-size: 32px; }
     .lp-modal { margin: 20px; padding: 28px; }
-    .lp-trow { grid-template-columns: 1fr 80px 80px 80px; }
-    .lp-tcell { padding: 12px 8px; font-size: 12px; }
     .lp-footer { flex-direction: column; text-align: center; }
   }
 `;
 
-// ---------- Data used by the Features / Comparison / FAQ ----------
+// ---------- Data used by the Features / FAQ ----------
 
 type Feature = {
   icon: string;
@@ -413,24 +384,6 @@ const FEATURES: Feature[] = [
   },
 ];
 
-type CompareRow = {
-  feature: string;
-  buildium: string;
-  showdigs: string;
-  propmate: string;
-};
-
-// Competitor price figures are deliberately left out: none of them had a source link.
-const COMPARE_ROWS: CompareRow[] = [
-  { feature: "Per-unit fees", buildium: "Yes", showdigs: "Per showing", propmate: "Never" },
-  { feature: "AI-powered features", buildium: "Limited", showdigs: "Leasing only", propmate: "Full Claude AI" },
-  { feature: "Google Maps on properties", buildium: "No", showdigs: "No", propmate: "Yes" },
-  { feature: "SMS tenant notifications", buildium: "Paid add-on", showdigs: "No", propmate: "Built-in" },
-  { feature: "Multi-currency support", buildium: "No", showdigs: "USD only", propmate: "16 currencies" },
-  { feature: "PDF lease export", buildium: "Basic", showdigs: "No", propmate: "Yes" },
-  { feature: "Minimum portfolio size", buildium: "Any", showdigs: "200+ doors", propmate: "Any size" },
-];
-
 type Faq = { q: string; a: string };
 
 const FAQS: Faq[] = [
@@ -464,7 +417,7 @@ export default function LandingPage() {
   // Tracks which modal (if any) is currently open.
   const [activeModal, setActiveModal] = useState<ModalType>(null);
 
-  // Smoothly scrolls to a section by its id (used by the Features/Compare nav links).
+  // Smoothly scrolls to a section by its id (used by the Features nav link).
   const scrollToSection = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -510,9 +463,6 @@ export default function LandingPage() {
           <button className="lp-nav-link" onClick={() => scrollToSection("features")}>
             Features
           </button>
-          <button className="lp-nav-link" onClick={() => scrollToSection("compare")}>
-            Compare
-          </button>
           <button className="lp-nav-link" onClick={() => setActiveModal("support")}>
             Support
           </button>
@@ -539,9 +489,9 @@ export default function LandingPage() {
         </h1>
 
         <p className="lp-hero-sub">
-          The only property management platform that combines Claude AI, Google
-          Maps, SMS notifications, and 16-currency support. Simple monthly plans
-          with no per-unit fees.
+          A property management platform that combines Claude AI, Google Maps,
+          SMS notifications, and 16-currency support. Simple monthly plans with
+          no per-unit fees.
         </p>
 
         <div className="lp-cta-row">
@@ -602,41 +552,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- SECTION 4 — Competitor Comparison ---------- */}
-      <section id="compare" className="lp-section lp-compare">
-        <div className="lp-section-inner">
-          <h2 className="lp-title">How PropMate AI compares</h2>
-          <p className="lp-subtitle">
-            We did the research so you don&apos;t have to. No spin — just facts.
-          </p>
-
-          <div className="lp-table">
-            <div className="lp-trow lp-thead">
-              <div className="lp-tcell lp-th-feature">FEATURE</div>
-              <div className="lp-tcell lp-tcell-center lp-th-comp">Buildium</div>
-              <div className="lp-tcell lp-tcell-center lp-th-comp">Showdigs</div>
-              <div className="lp-tcell lp-tcell-center lp-th-prop">PropMate AI</div>
-            </div>
-
-            {COMPARE_ROWS.map((row) => (
-              <div key={row.feature} className="lp-trow">
-                <div className="lp-tcell lp-td-feature">{row.feature}</div>
-                <div className="lp-tcell lp-tcell-center lp-td-comp">
-                  {row.buildium}
-                </div>
-                <div className="lp-tcell lp-tcell-center lp-td-comp">
-                  {row.showdigs}
-                </div>
-                <div className="lp-tcell lp-tcell-center lp-td-prop">
-                  {row.propmate}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- SECTION 5 — Final CTA ---------- */}
+      {/* ---------- SECTION 4 — Final CTA ---------- */}
       <section className="lp-finalcta">
         <h2>
           Ready to manage smarter, not{" "}
@@ -653,7 +569,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ---------- SECTION 6 — Footer ---------- */}
+      {/* ---------- SECTION 5 — Footer ---------- */}
       <footer className="lp-footer">
         <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
           <div className="lp-logo">
@@ -735,7 +651,7 @@ export default function LandingPage() {
                 <p className="lp-modal-p">
                   We rely on trusted providers to power certain features:
                   Cloudinary (image hosting), Stripe (payments), Resend (email),
-                  Twilio (SMS), and Google Maps / Calendar APIs.
+                  Twilio (SMS), and Google Maps APIs.
                 </p>
 
                 <h3 className="lp-modal-h3">Data retention</h3>
@@ -793,8 +709,8 @@ export default function LandingPage() {
 
                 <h3 className="lp-modal-h3">Service availability</h3>
                 <p className="lp-modal-p">
-                  We target 99.9% uptime and will provide 24 hours notice before
-                  any planned maintenance.
+                  We will provide 24 hours notice before any planned
+                  maintenance.
                 </p>
 
                 <h3 className="lp-modal-h3">Limitation of liability</h3>

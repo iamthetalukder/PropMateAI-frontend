@@ -77,7 +77,7 @@ export default function PropertyDetailPage() {
     }
     if (property.images && property.images.length < 3) {
       insights.push(
-        "Adding more photos can increase interest by up to 40%. Consider uploading high-quality images of each room.",
+        "Adding more photos helps renters picture the property. Consider uploading high-quality images of each room.",
       );
     }
     if (property.images && property.images.length >= 5) {

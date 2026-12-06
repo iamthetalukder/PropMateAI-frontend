@@ -310,7 +310,7 @@ export default function PricingPage() {
 
         {/* Footer features note */}
         <p style={{ textAlign: "center", color: "#3D5470", fontSize: "13px", marginTop: "48px" }}>
-          All plans include · SSL security · Cloud storage · No setup fees
+          All plans include · SSL security · Cloud storage
         </p>
       </div>
     </div>

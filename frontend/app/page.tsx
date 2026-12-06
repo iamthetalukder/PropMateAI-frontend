@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "Manage properties like a pro. Claude AI insights, Google Maps, SMS, 16 currencies. Simple monthly plans with no per-unit fees.",
   openGraph: {
     title: "PropMate AI — AI-Powered Property Management",
-    description: "The only property management platform that combines Claude AI, Google Maps, SMS notifications, and 16-currency support. Simple monthly plans with no per-unit fees.",
+    description: "A property management platform that combines Claude AI, Google Maps, SMS notifications, and 16-currency support. Simple monthly plans with no per-unit fees.",
     url: "https://prop-mate-ai-frontend.vercel.app",
     siteName: "PropMate AI",
     images: [
